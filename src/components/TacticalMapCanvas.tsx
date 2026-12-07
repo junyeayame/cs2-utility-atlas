@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { MapConfig, TeamSide, UtilityLineup } from '../types';
 import { useMediaUrl } from '../hooks/useObjectUrl';
+import { groupLineupsBySpot, type PinGroup } from '../utils/pinGroups';
 import { AncientSpawnOverlay } from './AncientSpawnOverlay';
 import { Dust2SpawnOverlay } from './Dust2SpawnOverlay';
 import { UtilityPin, type PinLabelPlacement } from './UtilityPin';
@@ -27,7 +28,7 @@ interface TacticalMapCanvasProps {
   onExitAddMode: () => void;
   onSelectLineup: (lineup: UtilityLineup) => void;
   onRequestAddAt: (coords: { x: number; y: number; suggestedSide?: TeamSide }) => void;
-  onMoveLineup: (id: string, coords: { x: number; y: number }) => void;
+  onMoveLineups: (ids: string[], coords: { x: number; y: number }) => void;
 }
 
 const MAP_BASE_SIZE = 1024;
@@ -50,7 +51,7 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
   onExitAddMode,
   onSelectLineup,
   onRequestAddAt,
-  onMoveLineup,
+  onMoveLineups,
 }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const mapLayerRef = useRef<HTMLDivElement | null>(null);
@@ -91,7 +92,7 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
   } | null>(null);
 
   const pinDragRef = useRef<{
-    lineup: UtilityLineup;
+    group: PinGroup;
     startClientX: number;
     startClientY: number;
     startX: number;
@@ -155,13 +156,16 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
     focusOnMapPoint(focusTarget.x, focusTarget.y, focusTarget.scale ?? 1.65);
   }, [focusTarget, focusOnMapPoint]);
 
-  // Automatically compute smart non-overlapping label placement & compact mode for tightly clustered pins
+  // Merge lineups sharing the same standing spot so pins never stack unreadably
+  const pinGroups = useMemo(() => groupLineupsBySpot(lineups), [lineups]);
+
+  // Automatically compute smart non-overlapping label placement & compact mode for tightly clustered spots
   const pinLayoutMap = useMemo(() => {
     const layout = new Map<string, { compact: boolean; placement: PinLabelPlacement }>();
     const threshold = 5.5; // percentage units on 1024x1024 map
 
-    for (const item of lineups) {
-      const neighbors = lineups.filter(
+    for (const item of pinGroups) {
+      const neighbors = pinGroups.filter(
         (other) =>
           other.id !== item.id &&
           Math.hypot(other.x - item.x, other.y - item.y) <= threshold
@@ -189,7 +193,7 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
       });
     }
     return layout;
-  }, [lineups, transform.scale]);
+  }, [pinGroups, transform.scale]);
 
   // ESC exits add mode
   useEffect(() => {
@@ -265,7 +269,7 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
       const deltaPctY = (dy / scale / MAP_BASE_SIZE) * 100;
       const nextX = Number(clamp(drag.startX + deltaPctX, 1, 99).toFixed(2));
       const nextY = Number(clamp(drag.startY + deltaPctY, 1, 99).toFixed(2));
-      setDraggingPin({ id: drag.lineup.id, x: nextX, y: nextY, moved: true });
+      setDraggingPin({ id: drag.group.id, x: nextX, y: nextY, moved: true });
     };
 
     const handleWindowUp = (e: PointerEvent) => {
@@ -273,9 +277,10 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
       if (!drag || e.pointerId !== drag.pointerId) return;
       pinDragRef.current = null;
       if (drag.moved) {
+        const ids = drag.group.items.map((item) => item.id);
         setDraggingPin((cur) => {
-          if (cur && cur.id === drag.lineup.id) {
-            onMoveLineup(cur.id, { x: cur.x, y: cur.y });
+          if (cur && cur.id === drag.group.id) {
+            onMoveLineups(ids, { x: cur.x, y: cur.y });
           }
           return null;
         });
@@ -292,16 +297,16 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
       window.removeEventListener('pointerup', handleWindowUp);
       window.removeEventListener('pointercancel', handleWindowUp);
     };
-  }, [onMoveLineup]);
+  }, [onMoveLineups]);
 
   const handlePinDragStart = useCallback(
-    (lineup: UtilityLineup, e: React.PointerEvent<HTMLDivElement>) => {
+    (group: PinGroup, e: React.PointerEvent<HTMLDivElement>) => {
       pinDragRef.current = {
-        lineup,
+        group,
         startClientX: e.clientX,
         startClientY: e.clientY,
-        startX: lineup.x,
-        startY: lineup.y,
+        startX: group.x,
+        startY: group.y,
         moved: false,
         pointerId: e.pointerId,
       };
@@ -533,23 +538,23 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
           <span className="text-xs font-medium text-slate-300">{map.name}</span>
         </div>
 
-        {/* Utility Pins Layer */}
-        {lineups.map((item) => {
-          const isBeingDragged = draggingPin?.id === item.id;
-          const displayLineup = isBeingDragged
-            ? { ...item, x: draggingPin.x, y: draggingPin.y }
-            : item;
-          const pinLayout = pinLayoutMap.get(item.id) || {
+        {/* Utility Pins Layer (auto-grouped by standing spot) */}
+        {pinGroups.map((group) => {
+          const isBeingDragged = draggingPin?.id === group.id;
+          const displayGroup: PinGroup = isBeingDragged
+            ? { ...group, x: draggingPin.x, y: draggingPin.y }
+            : group;
+          const pinLayout = pinLayoutMap.get(group.id) || {
             compact: false,
             placement: 'top' as PinLabelPlacement,
           };
 
           return (
             <UtilityPin
-              key={item.id}
-              lineup={displayLineup}
+              key={group.id}
+              group={displayGroup}
               mapScale={transform.scale}
-              selected={selectedLineupId === item.id}
+              selectedLineupId={selectedLineupId}
               showLabel={showLabels}
               compact={pinLayout.compact}
               labelPlacement={pinLayout.placement}

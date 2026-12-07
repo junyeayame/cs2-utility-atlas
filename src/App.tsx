@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import type { MapConfig, SyncConfig, TeamSide, UtilityLineup, UtilityType } from './types';
+import type { MapConfig, MediaRef, SyncConfig, TeamSide, UtilityLineup, UtilityType } from './types';
+import { getSameSpotSiblings } from './utils/pinGroups';
 import {
   deleteLineupRecord,
   deleteMapRecord,
@@ -57,7 +58,13 @@ export default function App() {
   const [editorState, setEditorState] = useState<{
     open: boolean;
     lineup?: UtilityLineup | null;
-    coords?: { x: number; y: number; suggestedSide?: TeamSide } | null;
+    coords?: {
+      x: number;
+      y: number;
+      suggestedSide?: TeamSide;
+      reuseStandingImage?: MediaRef;
+      reuseSourceTitle?: string;
+    } | null;
   }>({ open: false });
   const [mapManagerOpen, setMapManagerOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
@@ -233,6 +240,11 @@ export default function App() {
     [lineups, selectedLineupId]
   );
 
+  const selectedSpotSiblings = useMemo(
+    () => getSameSpotSiblings(selectedLineup, mapLineups),
+    [selectedLineup, mapLineups]
+  );
+
   // Handlers
   const handleSelectMap = (mapId: string) => {
     setActiveMapId(mapId);
@@ -241,9 +253,30 @@ export default function App() {
     setMeta('activeMapId', mapId).catch(() => {});
   };
 
-  const handleRequestAddAt = (coords: { x: number; y: number; suggestedSide?: TeamSide }) => {
+  const handleRequestAddAt = (coords: {
+    x: number;
+    y: number;
+    suggestedSide?: TeamSide;
+    reuseStandingImage?: MediaRef;
+    reuseSourceTitle?: string;
+  }) => {
     setIsAddMode(false);
     setEditorState({ open: true, lineup: null, coords });
+  };
+
+  const handleAddAtSameSpot = (source: UtilityLineup) => {
+    setIsAddMode(false);
+    setEditorState({
+      open: true,
+      lineup: null,
+      coords: {
+        x: source.x,
+        y: source.y,
+        suggestedSide: source.side,
+        reuseStandingImage: source.standingImage,
+        reuseSourceTitle: source.title,
+      },
+    });
   };
 
   const handleSaveLineup = async (lineup: UtilityLineup) => {
@@ -272,23 +305,33 @@ export default function App() {
     }
   };
 
-  const handleMoveLineup = useCallback(
-    async (id: string, coords: { x: number; y: number }) => {
-      const target = lineups.find((l) => l.id === id);
-      if (!target) return;
-      const updated: UtilityLineup = {
-        ...target,
+  const handleMoveLineups = useCallback(
+    async (ids: string[], coords: { x: number; y: number }) => {
+      const idSet = new Set(ids);
+      const targets = lineups.filter((l) => idSet.has(l.id));
+      if (targets.length === 0) return;
+
+      const now = Date.now();
+      const updatedItems: UtilityLineup[] = targets.map((t) => ({
+        ...t,
         x: coords.x,
         y: coords.y,
-        updatedAt: Date.now(),
-      };
-      setLineups((prev) => prev.map((p) => (p.id === id ? updated : p)));
-      await saveLineup(updated);
-      showToast(`已微调「${updated.title}」大头针位置`, 'info');
+        updatedAt: now,
+      }));
+      const updatedMap = new Map(updatedItems.map((u) => [u.id, u]));
+
+      setLineups((prev) => prev.map((p) => updatedMap.get(p.id) || p));
+      await Promise.all(updatedItems.map((u) => saveLineup(u)));
+      showToast(
+        updatedItems.length > 1
+          ? `已同步微调该站位 ${updatedItems.length} 个道具位置`
+          : `已微调「${updatedItems[0].title}」大头针位置`,
+        'info'
+      );
 
       if (isSyncConfigured(syncConfig) && syncConfig.autoSync) {
         try {
-          await pushLineupToCloud(syncConfig, updated);
+          await Promise.all(updatedItems.map((u) => pushLineupToCloud(syncConfig, u)));
         } catch {
           // silent; next manual sync picks it up
         }
@@ -298,10 +341,11 @@ export default function App() {
   );
 
   const handleDeleteLineup = async (lineup: UtilityLineup) => {
+    const remainingSiblings = selectedSpotSiblings.filter((s) => s.id !== lineup.id);
     await deleteLineupRecord(lineup.id);
     setLineups((prev) => prev.filter((p) => p.id !== lineup.id));
     if (selectedLineupId === lineup.id) {
-      setSelectedLineupId(null);
+      setSelectedLineupId(remainingSiblings[0]?.id ?? null);
     }
     showToast(`已删除「${lineup.title}」`, 'info');
 
@@ -452,12 +496,15 @@ export default function App() {
               onExitAddMode={() => setIsAddMode(false)}
               onSelectLineup={(l) => setSelectedLineupId(l.id)}
               onRequestAddAt={handleRequestAddAt}
-              onMoveLineup={handleMoveLineup}
+              onMoveLineups={handleMoveLineups}
             />
 
             <LineupDetailDrawer
               lineup={selectedLineup}
+              spotSiblings={selectedSpotSiblings}
               onClose={() => setSelectedLineupId(null)}
+              onSelectSibling={(l) => setSelectedLineupId(l.id)}
+              onAddAtSameSpot={handleAddAtSameSpot}
               onEdit={(l) => setEditorState({ open: true, lineup: l, coords: null })}
               onDelete={handleDeleteLineup}
             />

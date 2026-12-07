@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -7,7 +7,9 @@ import {
   Film,
   Footprints,
   ImagePlus,
+  Layers,
   Pencil,
+  Plus,
   Repeat,
   Trash2,
   X,
@@ -21,14 +23,20 @@ import { ImageLightbox, type LightboxImageItem } from './ImageLightbox';
 
 interface LineupDetailDrawerProps {
   lineup: UtilityLineup | null;
+  spotSiblings: UtilityLineup[];
   onClose: () => void;
+  onSelectSibling: (lineup: UtilityLineup) => void;
+  onAddAtSameSpot: (source: UtilityLineup) => void;
   onEdit: (lineup: UtilityLineup) => void;
   onDelete: (lineup: UtilityLineup) => void;
 }
 
 export const LineupDetailDrawer: React.FC<LineupDetailDrawerProps> = ({
   lineup,
+  spotSiblings,
   onClose,
+  onSelectSibling,
+  onAddAtSameSpot,
   onEdit,
   onDelete,
 }) => {
@@ -44,6 +52,12 @@ export const LineupDetailDrawer: React.FC<LineupDetailDrawerProps> = ({
   const [playbackRate, setPlaybackRate] = useState(1);
   const [loopVideo, setLoopVideo] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    setConfirmDelete(false);
+    setLightboxIndex(null);
+    setCopiedUrl(false);
+  }, [lineup?.id]);
 
   const lightboxImages = useMemo<LightboxImageItem[]>(() => {
     const arr: LightboxImageItem[] = [];
@@ -207,6 +221,66 @@ export const LineupDetailDrawer: React.FC<LineupDetailDrawerProps> = ({
               <X className="h-4 w-4" />
             </button>
           </div>
+        </div>
+
+        {/* Same-Spot Multi-Utility Switcher & Quick Add Bar */}
+        <div className="shrink-0 border-b border-slate-800/80 bg-[#080d14] px-4 py-2.5 sm:px-5">
+          {spotSiblings.length > 1 ? (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="flex items-center gap-1.5 font-semibold text-amber-300">
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>同站位共 {spotSiblings.length} 个道具（点击切换）</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onAddAtSameSpot(lineup)}
+                  className="inline-flex items-center gap-1 rounded-md border border-amber-400/50 bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-200 hover:bg-amber-500/25 transition"
+                >
+                  <Plus className="h-3 w-3" />
+                  <span>同站位新增</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                {spotSiblings.map((sib) => {
+                  const sibMeta = UTILITY_META[sib.utilityType];
+                  const active = sib.id === lineup.id;
+                  return (
+                    <button
+                      key={sib.id}
+                      type="button"
+                      onClick={() => onSelectSibling(sib)}
+                      className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                        active
+                          ? 'border-amber-400 bg-amber-500/20 text-amber-100 shadow-sm'
+                          : 'border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-slate-500 hover:text-white'
+                      }`}
+                    >
+                      <span style={{ color: sibMeta.color }}>
+                        <UtilityIcon type={sib.utilityType} className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="max-w-[140px] truncate">{sib.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <Layers className="h-3.5 w-3.5 text-slate-500" />
+                <span>同一站位要丢多个道具？</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => onAddAtSameSpot(lineup)}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-400/50 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/25 transition"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>同站位再加道具（复用站位图）</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Scrollable Content Body */}

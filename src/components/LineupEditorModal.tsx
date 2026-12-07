@@ -25,7 +25,13 @@ interface LineupEditorModalProps {
   mapId: string;
   mapName: string;
   initialLineup?: UtilityLineup | null;
-  initialCoords?: { x: number; y: number; suggestedSide?: TeamSide } | null;
+  initialCoords?: {
+    x: number;
+    y: number;
+    suggestedSide?: TeamSide;
+    reuseStandingImage?: MediaRef;
+    reuseSourceTitle?: string;
+  } | null;
   onClose: () => void;
   onSave: (lineup: UtilityLineup) => Promise<void> | void;
 }
@@ -233,7 +239,7 @@ export const LineupEditorModal: React.FC<LineupEditorModalProps> = ({
       setVideoMode('link');
       setVideoRawInput('');
       setVideoMedia(undefined);
-      setStandingImage(undefined);
+      setStandingImage(initialCoords?.reuseStandingImage);
       setAimImage(undefined);
     }
   }, [isOpen, initialLineup, initialCoords]);
@@ -401,6 +407,13 @@ export const LineupEditorModal: React.FC<LineupEditorModalProps> = ({
         {/* Scrollable Form Body */}
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
           <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            {!isEditing && initialCoords?.reuseSourceTitle && (
+              <div className="rounded-xl border border-emerald-500/45 bg-emerald-950/40 px-3.5 py-2.5 text-xs text-emerald-200">
+                正在与「<strong>{initialCoords.reuseSourceTitle}</strong>」同一站位新增道具：已自动继承坐标与阵营
+                {initialCoords.reuseStandingImage ? '，并自动复用了原站位图（可按需替换）' : ''}，只需填新名称、新瞄点图和视频即可！
+              </div>
+            )}
+
             {errorMsg && (
               <div className="rounded-xl border border-rose-500/60 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200">
                 {errorMsg}

@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
-import type { UtilityLineup } from '../types';
+import React, { useMemo, useRef } from 'react';
+import type { UtilityLineup, UtilityType } from '../types';
+import type { PinGroup } from '../utils/pinGroups';
 import { SIDE_META, UTILITY_META } from '../utils/throwTags';
 import { UtilityIcon } from './Icons';
 
@@ -11,16 +12,16 @@ export type PinLabelPlacement =
   | 'bottom-right';
 
 interface UtilityPinProps {
-  lineup: UtilityLineup;
+  group: PinGroup;
   mapScale: number;
-  selected: boolean;
+  selectedLineupId: string | null;
   showLabel: boolean;
   compact?: boolean;
   labelPlacement?: PinLabelPlacement;
   draggable: boolean;
   isDragging: boolean;
   onSelect: (lineup: UtilityLineup) => void;
-  onDragStart: (lineup: UtilityLineup, e: React.PointerEvent<HTMLDivElement>) => void;
+  onDragStart: (group: PinGroup, e: React.PointerEvent<HTMLDivElement>) => void;
 }
 
 const LABEL_POS_CLASS: Record<PinLabelPlacement, string> = {
@@ -32,9 +33,9 @@ const LABEL_POS_CLASS: Record<PinLabelPlacement, string> = {
 };
 
 export const UtilityPin: React.FC<UtilityPinProps> = ({
-  lineup,
+  group,
   mapScale,
-  selected,
+  selectedLineupId,
   showLabel,
   compact = false,
   labelPlacement = 'top',
@@ -43,8 +44,24 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
   onSelect,
   onDragStart,
 }) => {
-  const meta = UTILITY_META[lineup.utilityType];
-  const sideMeta = SIDE_META[lineup.side];
+  const activeItem = useMemo(
+    () => group.items.find((i) => i.id === selectedLineupId) || group.items[0],
+    [group.items, selectedLineupId]
+  );
+  const selected = Boolean(
+    selectedLineupId && group.items.some((i) => i.id === selectedLineupId)
+  );
+  const isMulti = group.items.length > 1;
+  const extraCount = group.items.length - 1;
+
+  const distinctTypes = useMemo<UtilityType[]>(() => {
+    const seen = new Set<UtilityType>();
+    for (const item of group.items) seen.add(item.utilityType);
+    return Array.from(seen);
+  }, [group.items]);
+
+  const meta = UTILITY_META[activeItem.utilityType];
+  const sideMeta = SIDE_META[activeItem.side];
   const downPosRef = useRef<{ x: number; y: number } | null>(null);
 
   // Smooth zoom compensation: crisp at overview, pinpoint-accurate when zoomed to 300%-600%
@@ -56,7 +73,7 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
     e.stopPropagation();
     downPosRef.current = { x: e.clientX, y: e.clientY };
     if (draggable) {
-      onDragStart(lineup, e);
+      onDragStart(group, e);
     }
   };
 
@@ -69,27 +86,31 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
         return; // was a drag gesture
       }
     }
-    onSelect(lineup);
+    onSelect(activeItem);
   };
+
+  const tooltipTitle = isMulti
+    ? `同站位共 ${group.items.length} 个道具：${group.items.map((i) => i.title).join(' / ')}`
+    : `${activeItem.title}（${sideMeta.label} · ${meta.label}）`;
 
   return (
     <div
-      data-utility-pin={lineup.id}
+      data-utility-pin={group.id}
       style={{
-        left: `${lineup.x}%`,
-        top: `${lineup.y}%`,
+        left: `${group.x}%`,
+        top: `${group.y}%`,
         transform: `translate(-50%, -100%) scale(${invScale})`,
         transformOrigin: '50% 100%',
-        zIndex: isDragging ? 60 : selected ? 45 : 20,
+        zIndex: isDragging ? 60 : selected ? 45 : isMulti ? 24 : 20,
       }}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
       className={`group absolute select-none touch-none hover:!z-50 ${
         draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
       }`}
-      title={`${lineup.title}（${sideMeta.label} · ${meta.label}）`}
+      title={tooltipTitle}
     >
-      {/* Editable Name Pill (automatically staggered for tight pin clusters) */}
+      {/* Editable Name Pill (shows multi-utility icons + count when grouped) */}
       <div
         className={`absolute whitespace-nowrap transition-all duration-150 ${
           LABEL_POS_CLASS[labelPlacement]
@@ -103,15 +124,35 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
           className={`flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11.5px] font-semibold tracking-wide shadow-lg backdrop-blur-md ${
             selected
               ? 'border-amber-400 bg-[#0d1420]/96 text-amber-200 ring-1 ring-amber-400/45'
-              : 'border-slate-600/85 bg-[#0a1019]/92 text-slate-100 group-hover:border-amber-400/80 group-hover:text-white'
+              : isMulti
+                ? 'border-amber-400/65 bg-[#0a1019]/94 text-slate-100 group-hover:border-amber-300 group-hover:text-white'
+                : 'border-slate-600/85 bg-[#0a1019]/92 text-slate-100 group-hover:border-amber-400/80 group-hover:text-white'
           }`}
         >
-          <span
-            className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-            style={{ backgroundColor: sideMeta.color }}
-          />
-          <span>{lineup.title}</span>
-          {lineup.isSample && !compact && (
+          {isMulti ? (
+            <span className="flex items-center gap-0.5">
+              {distinctTypes.map((ut) => (
+                <span key={ut} style={{ color: UTILITY_META[ut].color }}>
+                  <UtilityIcon type={ut} className="h-3 w-3" />
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span
+              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: sideMeta.color }}
+            />
+          )}
+
+          <span>{activeItem.title}</span>
+
+          {isMulti && (
+            <span className="rounded bg-amber-500/25 px-1.5 py-px font-mono text-[10px] font-bold text-amber-300">
+              +{extraCount}
+            </span>
+          )}
+
+          {!isMulti && activeItem.isSample && !compact && (
             <span className="rounded bg-amber-500/20 px-1 py-px text-[10px] font-medium text-amber-300">
               示例
             </span>
@@ -138,11 +179,24 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
 
         <div className="relative h-10 w-8 drop-shadow-[0_5px_10px_rgba(0,0,0,0.68)]">
           <svg viewBox="0 0 36 44" className="h-full w-full overflow-visible">
+            {/* Subtle stacked double-halo when multiple utilities share this exact standing spot */}
+            {isMulti && (
+              <circle
+                cx="18"
+                cy="17"
+                r="17"
+                fill="none"
+                stroke="#f5a623"
+                strokeOpacity="0.45"
+                strokeWidth="1.6"
+                strokeDasharray="3 2.5"
+              />
+            )}
             <path
               d="M18 2C9.716 2 3 8.716 3 17c0 10.6 15 24.5 15 24.5S33 27.6 33 17C33 8.716 26.284 2 18 2Z"
               fill={meta.pinBg}
-              stroke={selected ? '#fbbf24' : meta.pinBorder}
-              strokeWidth={selected ? 2.8 : 2.1}
+              stroke={selected || isMulti ? '#fbbf24' : meta.pinBorder}
+              strokeWidth={selected ? 2.8 : isMulti ? 2.4 : 2.1}
             />
             <circle cx="18" cy="16.8" r="10.8" fill="#0b111a" fillOpacity="0.82" />
           </svg>
@@ -151,15 +205,24 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
             className="absolute left-1/2 top-[15.2px] -translate-x-1/2 -translate-y-1/2"
             style={{ color: meta.color }}
           >
-            <UtilityIcon type={lineup.utilityType} className="h-[15px] w-[15px]" />
+            <UtilityIcon type={activeItem.utilityType} className="h-[15px] w-[15px]" />
           </div>
 
-          <span
-            className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#070a0f] text-[8.5px] font-black leading-none text-[#070a0f] shadow"
-            style={{ backgroundColor: sideMeta.color }}
-          >
-            {lineup.side === 'T' ? 'T' : 'C'}
-          </span>
+          {isMulti ? (
+            <span
+              className="absolute -right-1.5 -top-1 flex h-4 min-w-[18px] items-center justify-center rounded-full border border-[#070a0f] bg-amber-400 px-1 font-mono text-[9px] font-black leading-none text-[#070a0f] shadow"
+              title={`该站位包含 ${group.items.length} 个道具`}
+            >
+              ×{group.items.length}
+            </span>
+          ) : (
+            <span
+              className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#070a0f] text-[8.5px] font-black leading-none text-[#070a0f] shadow"
+              style={{ backgroundColor: sideMeta.color }}
+            >
+              {activeItem.side === 'T' ? 'T' : 'C'}
+            </span>
+          )}
         </div>
 
         <span
