@@ -93,17 +93,6 @@ export const AncientSpawnOverlay: React.FC<AncientSpawnOverlayProps> = ({
         strokeWidth="1.4"
         strokeDasharray="4 3"
       />
-      <text
-        x="520"
-        y="67"
-        textAnchor="middle"
-        fill="#7dd3fc"
-        fontSize={showDetailNumbers ? '6.8' : '8.5'}
-        fontWeight="700"
-        fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
-      >
-        CT 出生点 (1-5 · 左A右B)
-      </text>
 
       {renderSpawnGroup(ANCIENT_CT_SPAWNS, {
         fill: '#38bdf8',
@@ -125,30 +114,6 @@ export const AncientSpawnOverlay: React.FC<AncientSpawnOverlayProps> = ({
         strokeWidth="1.4"
         strokeDasharray="4 3"
       />
-      <text
-        x="499.5"
-        y="918"
-        textAnchor="middle"
-        fill="#fde047"
-        fontSize={showDetailNumbers ? '6.8' : '8.5'}
-        fontWeight="700"
-        fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
-      >
-        T 出生点 (1-5 · 左A右B)
-      </text>
-      {showDetailNumbers && (
-        <text
-          x="499.5"
-          y="927"
-          textAnchor="middle"
-          fill="#fef08a"
-          fillOpacity="0.85"
-          fontSize="5.4"
-          fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
-        >
-          前排 T2/T4 · 后排 T1/T3/T5（插针模式下点击圆点可吸附）
-        </text>
-      )}
 
       {renderSpawnGroup(ANCIENT_T_SPAWNS, {
         fill: '#facc15',

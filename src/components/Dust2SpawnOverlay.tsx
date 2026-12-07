@@ -81,67 +81,6 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         strokeWidth="1.5"
       />
 
-      {/* Group headers */}
-      <g fontFamily="PingFang SC, Microsoft YaHei, sans-serif" fontWeight="700" textAnchor="middle">
-        <text x="317" y="950" fill="#fde047" fontSize={showDetailLabels ? '6.5' : '7.5'}>
-          左高台 (1-5)
-        </text>
-        <text x="390" y="950" fill="#fde047" fontSize={showDetailLabels ? '6.5' : '7.5'}>
-          中高台 (6-10)
-        </text>
-        <text x="464" y="950" fill="#fef08a" fontSize={showDetailLabels ? '6.5' : '7.5'}>
-          右斜坡·快烟区 (11-15)
-        </text>
-      </g>
-
-      {/* Main precision zone footer caption */}
-      <text
-        x="390"
-        y="961"
-        textAnchor="middle"
-        fill="#fde68a"
-        fillOpacity="0.85"
-        fontSize="6"
-        fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
-      >
-        CS2 沙二精确 T 方 15 出生点坐标（高亮环 = 右斜坡 Xbox 快烟 4 出生位）
-      </text>
-
-      {/* Subtle guideline from Right Slope toward Mid Xbox */}
-      <line
-        x1="464"
-        y1="894"
-        x2="486"
-        y2="424"
-        stroke="#facc15"
-        strokeOpacity="0.3"
-        strokeWidth="1.2"
-        strokeDasharray="4 5"
-      />
-      <circle
-        cx="489"
-        cy="413"
-        r="6"
-        fill="rgba(250,204,21,0.18)"
-        stroke="#fde047"
-        strokeOpacity="0.7"
-        strokeWidth="1.2"
-        strokeDasharray="2 2"
-      />
-      {showDetailLabels && (
-        <text
-          x="500"
-          y="416"
-          fill="#fef08a"
-          fillOpacity="0.9"
-          fontSize="7.5"
-          fontWeight="700"
-          fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
-        >
-          Xbox 落点
-        </text>
-      )}
-
       {/* Plot all 15 Official Valve CS2 T-Spawn Dots in unified T-side Yellow */}
       {DUST2_T_SPAWNS.map((spawn) => {
         const cx = (spawn.x / 100) * 1024;
