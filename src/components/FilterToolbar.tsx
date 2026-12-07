@@ -7,6 +7,7 @@ import {
   EyeOff,
   List,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import type { TeamSide, UtilityLineup, UtilityType } from '../types';
@@ -51,11 +52,54 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
   onFocusLineup,
 }) => {
   const [listExpanded, setListExpanded] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const hasActiveFilter =
+    sideFilter !== 'ALL' || utilityFilter !== 'ALL' || searchQuery.trim().length > 0;
 
   return (
     <aside className="pointer-events-none absolute left-3 top-3 z-20 flex w-[calc(100%-24px)] max-w-[300px] flex-col gap-2">
-      {/* Compact Filter Card */}
-      <div className="pointer-events-auto rounded-2xl border border-slate-800/90 bg-[#0b111b]/90 p-2.5 shadow-2xl backdrop-blur-md">
+      {/* Mobile Compact Toggle Bar so the radar map stays completely unobstructed on phones */}
+      <div className="pointer-events-auto flex items-center gap-1.5 md:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur-md transition ${
+            mobileOpen || hasActiveFilter
+              ? 'border-amber-400/70 bg-[#0b111b]/95 text-amber-200'
+              : 'border-slate-700/85 bg-[#0b111b]/90 text-slate-200'
+          }`}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
+          <span>筛选 / 列表 ({filteredLineups.length})</span>
+          {mobileOpen ? (
+            <ChevronUp className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" />
+          )}
+        </button>
+
+        {hasSpawnOverlay && (
+          <button
+            type="button"
+            onClick={onToggleSpawnOverlay}
+            className={`flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold shadow-lg backdrop-blur-md transition ${
+              showSpawnOverlay
+                ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
+                : 'border-slate-700/85 bg-[#0b111b]/90 text-slate-400'
+            }`}
+          >
+            <Crosshair className="h-3.5 w-3.5" />
+            <span>{spawnOverlayLabel}</span>
+          </button>
+        )}
+      </div>
+
+      {/* Compact Filter Card (always shown on desktop >= md, collapsible on mobile) */}
+      <div
+        className={`pointer-events-auto rounded-2xl border border-slate-800/90 bg-[#0b111b]/92 p-2.5 shadow-2xl backdrop-blur-md ${
+          mobileOpen ? 'block' : 'hidden md:block'
+        }`}
+      >
         {/* Search Input */}
         <div className="relative mb-2">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -198,7 +242,11 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
 
       {/* Expandable Lineup Quick-Jump List */}
       {listExpanded && (
-        <div className="pointer-events-auto max-h-[45vh] overflow-y-auto rounded-2xl border border-slate-800/90 bg-[#0b111b]/95 p-1.5 shadow-2xl backdrop-blur-md">
+        <div
+          className={`pointer-events-auto max-h-[45vh] overflow-y-auto rounded-2xl border border-slate-800/90 bg-[#0b111b]/95 p-1.5 shadow-2xl backdrop-blur-md ${
+            mobileOpen ? 'block' : 'hidden md:block'
+          }`}
+        >
           {filteredLineups.length === 0 ? (
             <div className="py-6 text-center text-xs text-slate-500">
               当前筛选下还没有道具点位
