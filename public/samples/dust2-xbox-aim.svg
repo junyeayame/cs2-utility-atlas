@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="aimSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c4e73"/>
+      <stop offset="55%" stop-color="#6e9bbf"/>
+      <stop offset="100%" stop-color="#cfd5c7"/>
+    </linearGradient>
+    <linearGradient id="buildingLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c4ab83"/>
+      <stop offset="100%" stop-color="#8b704d"/>
+    </linearGradient>
+    <linearGradient id="buildingRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b99c72"/>
+      <stop offset="100%" stop-color="#7c6343"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Desert sky -->
+  <rect width="1280" height="720" fill="url(#aimSky)"/>
+  <!-- Dust2 T-spawn looking north toward Suicide & Mid rooftops -->
+  <!-- Left building roof -->
+  <polygon points="0,330 430,360 430,720 0,720" fill="url(#buildingLeft)" stroke="#5b4831" stroke-width="3"/>
+  <polygon points="150,285 430,305 430,360 150,342" fill="#d8c19a" stroke="#6d583c" stroke-width="2"/>
+  <!-- Mid arch / Suicide opening -->
+  <polygon points="430,490 790,480 790,720 430,720" fill="#5e4e3a"/>
+  <polygon points="480,535 740,528 740,720 480,720" fill="#9c8666"/>
+  <!-- Right iconic Dust2 roofline & facade -->
+  <polygon points="790,345 1280,295 1280,720 790,720" fill="url(#buildingRight)" stroke="#59452d" stroke-width="3"/>
+  <!-- Parapet ledges & iconic window sill -->
+  <rect x="835" y="395" width="76" height="105" rx="4" fill="#3a3026" stroke="#c8b08a" stroke-width="4"/>
+  <rect x="960" y="380" width="76" height="105" rx="4" fill="#3a3026" stroke="#c8b08a" stroke-width="4"/>
+  <!-- Rooftop chimney & antenna silhouette -->
+  <rect x="598" y="395" width="110" height="88" fill="#ab916c" stroke="#5d4a33" stroke-width="2"/>
+  <line x1="640" y1="395" x2="640" y2="270" stroke="#2c2a29" stroke-width="4"/>
+  <line x1="612" y1="305" x2="668" y2="305" stroke="#2c2a29" stroke-width="3"/>
+  <line x1="622" y1="335" x2="658" y2="335" stroke="#2c2a29" stroke-width="3"/>
+
+  <!-- Subtle trajectory arc preview -->
+  <path d="M 640 720 Q 640 490 640 315" fill="none" stroke="rgba(56,189,248,0.4)" stroke-width="3" stroke-dasharray="10 8"/>
+
+  <!-- Aim Point Zoom Loupe & CS2 Bright Green Crosshair at exact center (640, 305) -->
+  <g transform="translate(640, 305)">
+    <!-- Outer tactical target ring -->
+    <circle cx="0" cy="0" r="88" fill="rgba(12,17,24,0.18)" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <circle cx="0" cy="0" r="34" fill="none" stroke="rgba(74,222,128,0.55)" stroke-width="1.5"/>
+    <!-- Authentic CS2 Green Crosshair (outline + bright green) -->
+    <g stroke="#000000" stroke-width="5" stroke-linecap="square">
+      <line x1="-18" y1="0" x2="-5" y2="0"/>
+      <line x1="5" y1="0" x2="18" y2="0"/>
+      <line x1="0" y1="-18" x2="0" y2="-5"/>
+      <line x1="0" y1="5" x2="0" y2="18"/>
+    </g>
+    <g stroke="#22ff55" stroke-width="2.6" stroke-linecap="square">
+      <line x1="-17" y1="0" x2="-6" y2="0"/>
+      <line x1="6" y1="0" x2="17" y2="0"/>
+      <line x1="0" y1="-17" x2="0" y2="-6"/>
+      <line x1="0" y1="6" x2="0" y2="17"/>
+    </g>
+    <circle cx="0" cy="0" r="1.8" fill="#22ff55"/>
+  </g>
+
+  <!-- Annotation Callout Card -->
+  <g transform="translate(765, 130)">
+    <line x1="-38" y1="150" x2="0" y2="85" stroke="#4ade80" stroke-width="2.5"/>
+    <rect x="0" y="0" width="435" height="128" rx="12" fill="rgba(12,17,24,0.88)" stroke="#4ade80" stroke-width="2"/>
+    <text x="20" y="34" fill="#4ade80" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="22" font-weight="700">瞄点参考：准星对准天线上沿交点</text>
+    <text x="20" y="66" fill="#e2e8f0" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="16">操作：左键拉环 + 直接跳投（Jumpthrow）</text>
+    <text x="20" y="94" fill="#fbbf24" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">提示：点击此图全屏放大后，滚轮可继续放大 400% 看准星！</text>
+    <text x="20" y="116" fill="#94a3b8" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13">（此为示意图，点击编辑即可替换为你的 CS2 实机瞄点截图）</text>
+  </g>
+
+  <!-- Top-left badge -->
+  <g transform="translate(28, 26)">
+    <rect width="380" height="54" rx="10" fill="rgba(12,17,24,0.86)" stroke="rgba(74,222,128,0.65)" stroke-width="1.5"/>
+    <circle cx="26" cy="27" r="8" fill="#4ade80"/>
+    <text x="46" y="34" fill="#f8fafc" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="19" font-weight="700">瞄点示意 · Dust2 T家 → Xbox 快烟</text>
+  </g>
+
+  <!-- Bottom HUD bar -->
+  <g transform="translate(28, 646)">
+    <rect width="350" height="46" rx="8" fill="rgba(12,17,24,0.82)" stroke="rgba(148,163,184,0.3)" stroke-width="1"/>
+    <text x="16" y="29" fill="#cbd5e1" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">CS2 64-Subtick · 烟雾弹 · 左键跳投示例</text>
+  </g>
+</svg>

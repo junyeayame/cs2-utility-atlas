@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b5978"/>
+      <stop offset="55%" stop-color="#7fa3be"/>
+      <stop offset="100%" stop-color="#d4be98"/>
+    </linearGradient>
+    <linearGradient id="sandWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c9b08a"/>
+      <stop offset="100%" stop-color="#9e825a"/>
+    </linearGradient>
+    <linearGradient id="sandFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b89f78"/>
+      <stop offset="100%" stop-color="#876d4b"/>
+    </linearGradient>
+    <linearGradient id="wallShadow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#695338"/>
+      <stop offset="100%" stop-color="#8b704e"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background desert sky & dust2 T-spawn perspective -->
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <!-- Far wall / T spawn back structure -->
+  <polygon points="0,250 1280,250 1280,720 0,720" fill="url(#sandFloor)"/>
+  <polygon points="0,120 420,175 420,470 0,580" fill="url(#sandWall)" stroke="#5b4830" stroke-width="3"/>
+  <!-- Left stone pillar / corner -->
+  <polygon points="420,175 560,190 560,445 420,470" fill="url(#wallShadow)" stroke="#4a3a26" stroke-width="3"/>
+  <!-- T-spawn ledge / back fence -->
+  <polygon points="560,260 1280,220 1280,425 560,445" fill="#bca37d" stroke="#5b4830" stroke-width="3"/>
+  <!-- Ground ledge edge where T stands -->
+  <polygon points="220,520 960,460 1280,610 100,720" fill="#a88f69" stroke="#6c563a" stroke-width="2"/>
+  <line x1="560" y1="445" x2="560" y2="720" stroke="#745c3e" stroke-width="2" stroke-dasharray="8 8" opacity="0.5"/>
+  <!-- Concrete curb line -->
+  <polygon points="480,455 770,435 795,468 492,492" fill="#82786a" stroke="#474139" stroke-width="2"/>
+  <!-- Subtle tactical overlay grid -->
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <!-- Highlight standing target circle on ground -->
+  <g transform="translate(610, 505)">
+    <ellipse cx="0" cy="0" rx="110" ry="38" fill="rgba(245,166,35,0.22)" stroke="#f5a623" stroke-width="4" stroke-dasharray="14 8"/>
+    <ellipse cx="0" cy="0" rx="56" ry="20" fill="rgba(245,166,35,0.35)" stroke="#fef08a" stroke-width="3"/>
+    <circle cx="0" cy="0" r="8" fill="#fef08a"/>
+    <!-- Vertical alignment ray -->
+    <line x1="0" y1="-210" x2="0" y2="0" stroke="#f5a623" stroke-width="3" stroke-dasharray="10 6"/>
+    <polygon points="0,-16 -10,-36 10,-36" fill="#f5a623"/>
+  </g>
+
+  <!-- Callout Box pointing to standing spot -->
+  <g transform="translate(665, 295)">
+    <rect x="0" y="0" width="380" height="114" rx="12" fill="rgba(12,17,24,0.88)" stroke="#f5a623" stroke-width="2"/>
+    <text x="20" y="34" fill="#fbbf24" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="22" font-weight="700">站位参考：T 出生高台边缘</text>
+    <text x="20" y="66" fill="#e2e8f0" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="16">1. 贴紧 T 家斜坡上方平台前沿（或指定砖缝）</text>
+    <text x="20" y="94" fill="#94a3b8" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">2. 点击详情右上角「编辑」可换成你的实机截图</text>
+  </g>
+
+  <!-- Simulated CS2 Minimap badge in top-left -->
+  <g transform="translate(28, 26)">
+    <rect width="380" height="54" rx="10" fill="rgba(12,17,24,0.86)" stroke="rgba(245,166,35,0.65)" stroke-width="1.5"/>
+    <circle cx="26" cy="27" r="8" fill="#f5a623"/>
+    <text x="46" y="34" fill="#f8fafc" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="19" font-weight="700">站位示意 · Dust2 T家 → Xbox 快烟</text>
+  </g>
+
+  <!-- Bottom CS2 HUD bar hint -->
+  <g transform="translate(28, 646)">
+    <rect width="465" height="46" rx="8" fill="rgba(12,17,24,0.82)" stroke="rgba(148,163,184,0.3)" stroke-width="1"/>
+    <text x="16" y="29" fill="#cbd5e1" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15">示例示意图 · 支持单图放大 / 滚轮细节缩放 · 编辑时可 Ctrl+V 粘贴截图</text>
+  </g>
+</svg>
