@@ -97,9 +97,10 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    e.stopPropagation();
     downPosRef.current = { x: e.clientX, y: e.clientY };
     if (draggable) {
+      // Only hijack pointer from map panning when drag-reposition mode is explicitly enabled
+      e.stopPropagation();
       onDragStart(group, e);
     }
   };

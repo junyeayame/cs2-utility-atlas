@@ -62,7 +62,7 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
   const transformRef = useRef(transform);
   transformRef.current = transform;
 
-  const [pinsDraggable, setPinsDraggable] = useState(true);
+  const [pinsDraggable, setPinsDraggable] = useState(false);
   const [draggingPin, setDraggingPin] = useState<{
     id: string;
     x: number;
@@ -317,10 +317,14 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
   // Viewport pointer interactions: Pan, Pinch-Zoom, and Add-Pin click
   const handleViewportPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button === 2) return; // right click handled separately
-    e.currentTarget.setPointerCapture(e.pointerId);
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pointersRef.current.size === 2) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
       const pts = Array.from(pointersRef.current.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const midX = (pts[0].x + pts[1].x) / 2;
@@ -387,6 +391,11 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
       if (!pan.moved && Math.hypot(dx, dy) > 5) {
         pan.moved = true;
         setIsPanning(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
       }
       if (pan.moved) {
         setTransform((prev) => ({
@@ -573,7 +582,7 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
         <span>滚轮放大缩小 · 拖拽平移地图 · </span>
         <span className="text-amber-300/90">双击或右键任意位置快速插针</span>
         <span> · </span>
-        <span>拖动大头针可微调位置</span>
+        <span>大头针默认锁定防误拖</span>
       </div>
 
       {/* Bottom-Right Zoom & Drag Controls */}
@@ -622,22 +631,26 @@ export const TacticalMapCanvas: React.FC<TacticalMapCanvasProps> = ({
         <button
           type="button"
           onClick={() => setPinsDraggable((v) => !v)}
-          title={pinsDraggable ? '当前允许拖拽大头针微调位置，点击锁定防止误拖' : '当前已锁定大头针位置，点击解锁拖拽'}
+          title={
+            pinsDraggable
+              ? '当前已解锁拖拽微调，调完建议点此关闭防止拖动地图时误触大头针'
+              : '大头针已锁定，拖动地图绝不会误移大头针；需要调位置时可点此临时开启'
+          }
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium shadow-lg backdrop-blur-md transition ${
             pinsDraggable
-              ? 'border-slate-700/80 bg-[#0d1420]/90 text-slate-200 hover:border-amber-500/60'
-              : 'border-amber-500/60 bg-amber-500/15 text-amber-300'
+              ? 'border-yellow-400/75 bg-yellow-400/20 text-yellow-200'
+              : 'border-slate-700/80 bg-[#0d1420]/90 text-slate-300 hover:border-slate-500 hover:text-white'
           }`}
         >
           {pinsDraggable ? (
             <>
-              <Unlock className="h-3.5 w-3.5 text-emerald-400" />
+              <Unlock className="h-3.5 w-3.5 text-yellow-300" />
               <span>拖拽微调：开</span>
             </>
           ) : (
             <>
-              <Lock className="h-3.5 w-3.5 text-amber-400" />
-              <span>大头针已锁定</span>
+              <Lock className="h-3.5 w-3.5 text-slate-400" />
+              <span>拖拽微调：关</span>
             </>
           )}
         </button>
