@@ -62,6 +62,33 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
 
   const meta = UTILITY_META[activeItem.utilityType];
   const sideMeta = SIDE_META[activeItem.side];
+  const isTSide = activeItem.side === 'T';
+
+  // Team-colored pushpin palette: T = vibrant yellow, CT = vibrant sky blue
+  const pinTheme = isTSide
+    ? {
+        fill: '#eab308', // vivid T yellow
+        stroke: selected ? '#fef9c3' : '#fde047',
+        halo: '#facc15',
+        ping: '#facc15',
+        badgeBg: '#fde047',
+        pillSelected: 'border-yellow-300 bg-[#0d1420]/96 text-yellow-200 ring-1 ring-yellow-300/50',
+        pillMulti: 'border-yellow-400/70 bg-[#0a1019]/94 text-yellow-100 group-hover:border-yellow-300 group-hover:text-white',
+        pillNormal: 'border-yellow-500/50 bg-[#0a1019]/92 text-slate-100 group-hover:border-yellow-300 group-hover:text-white',
+        countChip: 'bg-yellow-400/25 text-yellow-200',
+      }
+    : {
+        fill: '#0284c7', // vivid CT blue
+        stroke: selected ? '#e0f2fe' : '#7dd3fc',
+        halo: '#38bdf8',
+        ping: '#38bdf8',
+        badgeBg: '#38bdf8',
+        pillSelected: 'border-sky-300 bg-[#0d1420]/96 text-sky-200 ring-1 ring-sky-300/50',
+        pillMulti: 'border-sky-400/70 bg-[#0a1019]/94 text-sky-100 group-hover:border-sky-300 group-hover:text-white',
+        pillNormal: 'border-sky-500/50 bg-[#0a1019]/92 text-slate-100 group-hover:border-sky-300 group-hover:text-white',
+        countChip: 'bg-sky-400/25 text-sky-200',
+      };
+
   const downPosRef = useRef<{ x: number; y: number } | null>(null);
 
   // Smooth zoom compensation: crisp at overview, pinpoint-accurate when zoomed to 300%-600%
@@ -123,10 +150,10 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
         <div
           className={`flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11.5px] font-semibold tracking-wide shadow-lg backdrop-blur-md ${
             selected
-              ? 'border-amber-400 bg-[#0d1420]/96 text-amber-200 ring-1 ring-amber-400/45'
+              ? pinTheme.pillSelected
               : isMulti
-                ? 'border-amber-400/65 bg-[#0a1019]/94 text-slate-100 group-hover:border-amber-300 group-hover:text-white'
-                : 'border-slate-600/85 bg-[#0a1019]/92 text-slate-100 group-hover:border-amber-400/80 group-hover:text-white'
+                ? pinTheme.pillMulti
+                : pinTheme.pillNormal
           }`}
         >
           {isMulti ? (
@@ -147,13 +174,15 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
           <span>{activeItem.title}</span>
 
           {isMulti && (
-            <span className="rounded bg-amber-500/25 px-1.5 py-px font-mono text-[10px] font-bold text-amber-300">
+            <span
+              className={`rounded px-1.5 py-px font-mono text-[10px] font-bold ${pinTheme.countChip}`}
+            >
               +{extraCount}
             </span>
           )}
 
           {!isMulti && activeItem.isSample && !compact && (
-            <span className="rounded bg-amber-500/20 px-1 py-px text-[10px] font-medium text-amber-300">
+            <span className="rounded bg-yellow-400/20 px-1 py-px text-[10px] font-medium text-yellow-200">
               示例
             </span>
           )}
@@ -173,7 +202,7 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
         {selected && (
           <span
             className="pointer-events-none absolute -top-1 h-10 w-10 animate-ping rounded-full opacity-35"
-            style={{ backgroundColor: meta.pinBorder }}
+            style={{ backgroundColor: pinTheme.ping }}
           />
         )}
 
@@ -186,19 +215,19 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
                 cy="17"
                 r="17"
                 fill="none"
-                stroke="#f5a623"
-                strokeOpacity="0.45"
+                stroke={pinTheme.halo}
+                strokeOpacity="0.55"
                 strokeWidth="1.6"
                 strokeDasharray="3 2.5"
               />
             )}
             <path
               d="M18 2C9.716 2 3 8.716 3 17c0 10.6 15 24.5 15 24.5S33 27.6 33 17C33 8.716 26.284 2 18 2Z"
-              fill={meta.pinBg}
-              stroke={selected || isMulti ? '#fbbf24' : meta.pinBorder}
+              fill={pinTheme.fill}
+              stroke={pinTheme.stroke}
               strokeWidth={selected ? 2.8 : isMulti ? 2.4 : 2.1}
             />
-            <circle cx="18" cy="16.8" r="10.8" fill="#0b111a" fillOpacity="0.82" />
+            <circle cx="18" cy="16.8" r="10.4" fill="#090f18" fillOpacity="0.88" />
           </svg>
 
           <div
@@ -210,7 +239,8 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
 
           {isMulti ? (
             <span
-              className="absolute -right-1.5 -top-1 flex h-4 min-w-[18px] items-center justify-center rounded-full border border-[#070a0f] bg-amber-400 px-1 font-mono text-[9px] font-black leading-none text-[#070a0f] shadow"
+              className="absolute -right-1.5 -top-1 flex h-4 min-w-[18px] items-center justify-center rounded-full border border-[#070a0f] px-1 font-mono text-[9px] font-black leading-none text-[#070a0f] shadow"
+              style={{ backgroundColor: pinTheme.badgeBg }}
               title={`该站位包含 ${group.items.length} 个道具`}
             >
               ×{group.items.length}
@@ -218,7 +248,7 @@ export const UtilityPin: React.FC<UtilityPinProps> = ({
           ) : (
             <span
               className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#070a0f] text-[8.5px] font-black leading-none text-[#070a0f] shadow"
-              style={{ backgroundColor: sideMeta.color }}
+              style={{ backgroundColor: pinTheme.badgeBg }}
             >
               {activeItem.side === 'T' ? 'T' : 'C'}
             </span>

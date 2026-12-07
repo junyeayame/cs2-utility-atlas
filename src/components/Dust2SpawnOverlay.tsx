@@ -22,10 +22,9 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
     >
       <defs>
         <linearGradient id="tSpawnZoneFill" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.10" />
-          <stop offset="62%" stopColor="#38bdf8" stopOpacity="0.10" />
-          <stop offset="68%" stopColor="#f5a623" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#f5a623" stopOpacity="0.24" />
+          <stop offset="0%" stopColor="#facc15" stopOpacity="0.11" />
+          <stop offset="65%" stopColor="#facc15" stopOpacity="0.13" />
+          <stop offset="100%" stopColor="#eab308" stopOpacity="0.20" />
         </linearGradient>
       </defs>
 
@@ -37,8 +36,8 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         height="50"
         rx="6"
         fill="url(#tSpawnZoneFill)"
-        stroke="#fbbf24"
-        strokeOpacity="0.65"
+        stroke="#facc15"
+        strokeOpacity="0.72"
         strokeWidth="1.4"
         strokeDasharray="5 3"
       />
@@ -50,9 +49,9 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         width="64"
         height="40"
         rx="4"
-        fill="rgba(148,163,184,0.08)"
-        stroke="#94a3b8"
-        strokeOpacity="0.55"
+        fill="rgba(250,204,21,0.08)"
+        stroke="#eab308"
+        strokeOpacity="0.6"
         strokeWidth="1"
       />
 
@@ -63,9 +62,9 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         width="65"
         height="42"
         rx="4"
-        fill="rgba(148,163,184,0.08)"
-        stroke="#94a3b8"
-        strokeOpacity="0.55"
+        fill="rgba(250,204,21,0.08)"
+        stroke="#eab308"
+        strokeOpacity="0.6"
         strokeWidth="1"
       />
 
@@ -76,21 +75,21 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         width="64"
         height="40"
         rx="4"
-        fill="rgba(245,166,35,0.16)"
-        stroke="#f5a623"
+        fill="rgba(250,204,21,0.16)"
+        stroke="#fde047"
         strokeOpacity="0.95"
         strokeWidth="1.5"
       />
 
-      {/* Group headers (always clean, extra clear when zoomed in) */}
+      {/* Group headers */}
       <g fontFamily="PingFang SC, Microsoft YaHei, sans-serif" fontWeight="700" textAnchor="middle">
-        <text x="317" y="950" fill="#cbd5e1" fontSize={showDetailLabels ? '6.5' : '7.5'}>
+        <text x="317" y="950" fill="#fde047" fontSize={showDetailLabels ? '6.5' : '7.5'}>
           左高台 (1-5)
         </text>
-        <text x="390" y="950" fill="#cbd5e1" fontSize={showDetailLabels ? '6.5' : '7.5'}>
+        <text x="390" y="950" fill="#fde047" fontSize={showDetailLabels ? '6.5' : '7.5'}>
           中高台 (6-10)
         </text>
-        <text x="464" y="950" fill="#fbbf24" fontSize={showDetailLabels ? '6.5' : '7.5'}>
+        <text x="464" y="950" fill="#fef08a" fontSize={showDetailLabels ? '6.5' : '7.5'}>
           右斜坡·快烟区 (11-15)
         </text>
       </g>
@@ -100,11 +99,12 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         x="390"
         y="961"
         textAnchor="middle"
-        fill="#94a3b8"
+        fill="#fde68a"
+        fillOpacity="0.85"
         fontSize="6"
         fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
       >
-        CS2 沙二精确 T 方 15 出生点坐标（橙点 = 右斜坡 Xbox 快烟 4 出生位）
+        CS2 沙二精确 T 方 15 出生点坐标（高亮环 = 右斜坡 Xbox 快烟 4 出生位）
       </text>
 
       {/* Subtle guideline from Right Slope toward Mid Xbox */}
@@ -113,8 +113,8 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         y1="894"
         x2="486"
         y2="424"
-        stroke="#f5a623"
-        strokeOpacity="0.28"
+        stroke="#facc15"
+        strokeOpacity="0.3"
         strokeWidth="1.2"
         strokeDasharray="4 5"
       />
@@ -122,9 +122,9 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         cx="489"
         cy="413"
         r="6"
-        fill="rgba(203,213,225,0.2)"
-        stroke="#e2e8f0"
-        strokeOpacity="0.65"
+        fill="rgba(250,204,21,0.18)"
+        stroke="#fde047"
+        strokeOpacity="0.7"
         strokeWidth="1.2"
         strokeDasharray="2 2"
       />
@@ -132,8 +132,8 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         <text
           x="500"
           y="416"
-          fill="#e2e8f0"
-          fillOpacity="0.85"
+          fill="#fef08a"
+          fillOpacity="0.9"
           fontSize="7.5"
           fontWeight="700"
           fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
@@ -142,7 +142,7 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
         </text>
       )}
 
-      {/* Plot all 15 Official Valve CS2 T-Spawn Dots */}
+      {/* Plot all 15 Official Valve CS2 T-Spawn Dots in unified T-side Yellow */}
       {DUST2_T_SPAWNS.map((spawn) => {
         const cx = (spawn.x / 100) * 1024;
         const cy = (spawn.y / 100) * 1024;
@@ -162,24 +162,22 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
               {`T${spawn.index}（${spawn.groupLabel}${spawn.xboxSlotName ? ` · ${spawn.xboxSlotName}` : ''}）\n${formatSetposCommand(spawn)}`}
             </title>
 
-            {/* Outer tactical ring for the 4 Xbox fast smoke spawns */}
-            {isFast && (
-              <circle
-                cx={cx}
-                cy={cy}
-                r="6.2"
-                fill="rgba(245,166,35,0.22)"
-                stroke="#fbbf24"
-                strokeWidth="1.1"
-              />
-            )}
-
-            {/* Exact player spawn footprint dot */}
+            {/* Outer ring on all T spawns, brighter halo for the 4 Xbox fast-smoke spots */}
             <circle
               cx={cx}
               cy={cy}
-              r={isFast ? '3.4' : '2.8'}
-              fill={isFast ? '#f5a623' : '#38bdf8'}
+              r={isFast ? '6.2' : '4.8'}
+              fill={isFast ? 'rgba(250,204,21,0.26)' : 'rgba(250,204,21,0.16)'}
+              stroke={isFast ? '#fef08a' : '#eab308'}
+              strokeWidth={isFast ? '1.2' : '0.85'}
+            />
+
+            {/* Exact player spawn footprint dot (all T spawns yellow!) */}
+            <circle
+              cx={cx}
+              cy={cy}
+              r={isFast ? '3.4' : '2.9'}
+              fill="#facc15"
               stroke="#070a0f"
               strokeWidth="0.9"
             />
@@ -190,7 +188,7 @@ export const Dust2SpawnOverlay: React.FC<Dust2SpawnOverlayProps> = ({
                 x={cx}
                 y={cy + 9.2}
                 textAnchor="middle"
-                fill={isFast ? '#fde68a' : '#cbd5e1'}
+                fill={isFast ? '#fef08a' : '#fde047'}
                 fontSize="5.4"
                 fontWeight="700"
                 fontFamily="JetBrains Mono, Consolas, monospace"

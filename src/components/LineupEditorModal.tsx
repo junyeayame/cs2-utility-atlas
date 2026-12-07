@@ -459,7 +459,7 @@ export const LineupEditorModal: React.FC<LineupEditorModalProps> = ({
                         className={`rounded-xl border py-2 text-xs font-bold transition ${
                           active
                             ? s === 'T'
-                              ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                              ? 'border-yellow-400 bg-yellow-400/20 text-yellow-200'
                               : 'border-sky-400 bg-sky-500/20 text-sky-200'
                             : 'border-slate-800 bg-[#070b11] text-slate-400 hover:border-slate-600'
                         }`}
@@ -754,7 +754,7 @@ export const LineupEditorModal: React.FC<LineupEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={addCustomTag}
-                  className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                  className="flex items-center gap-1 rounded-lg border border-yellow-400/50 bg-yellow-400/15 px-3 py-1.5 text-xs font-bold text-yellow-200 hover:bg-yellow-400/25 transition"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>加标签</span>
@@ -778,18 +778,26 @@ export const LineupEditorModal: React.FC<LineupEditorModalProps> = ({
           </div>
 
           {/* Modal Footer */}
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-slate-800 bg-[#090e17] px-5 py-3.5">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-slate-700/90 bg-[#0b1220] px-5 py-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white transition"
+              className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition"
             >
               取消
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-2 text-xs font-extrabold text-[#070a0f] shadow-glow hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 transition"
+              style={{
+                backgroundColor: side === 'T' ? '#facc15' : '#38bdf8',
+                color: '#070a0f',
+              }}
+              className={`rounded-xl border px-5 py-2 text-xs font-extrabold shadow-lg transition hover:brightness-110 disabled:opacity-50 ${
+                side === 'T'
+                  ? 'border-yellow-200/90 shadow-[0_0_20px_rgba(250,204,21,0.4)]'
+                  : 'border-sky-200/90 shadow-[0_0_20px_rgba(56,189,248,0.4)]'
+              }`}
             >
               {saving ? '保存中...' : isEditing ? '保存修改' : '插下大头针并保存'}
             </button>

@@ -112,16 +112,16 @@ export const AncientSpawnOverlay: React.FC<AncientSpawnOverlayProps> = ({
         ring: 'rgba(56, 189, 248, 0.22)',
       })}
 
-      {/* ===================== T SPAWN ZONE (BOTTOM) ===================== */}
+      {/* ===================== T SPAWN ZONE (BOTTOM - YELLOW) ===================== */}
       <rect
         x="459"
         y="864"
         width="81"
         height="42"
         rx="6"
-        fill="rgba(245, 166, 35, 0.15)"
-        stroke="#f5a623"
-        strokeOpacity="0.92"
+        fill="rgba(250, 204, 21, 0.16)"
+        stroke="#facc15"
+        strokeOpacity="0.95"
         strokeWidth="1.4"
         strokeDasharray="4 3"
       />
@@ -129,7 +129,7 @@ export const AncientSpawnOverlay: React.FC<AncientSpawnOverlayProps> = ({
         x="499.5"
         y="918"
         textAnchor="middle"
-        fill="#fbbf24"
+        fill="#fde047"
         fontSize={showDetailNumbers ? '6.8' : '8.5'}
         fontWeight="700"
         fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
@@ -141,7 +141,8 @@ export const AncientSpawnOverlay: React.FC<AncientSpawnOverlayProps> = ({
           x="499.5"
           y="927"
           textAnchor="middle"
-          fill="#94a3b8"
+          fill="#fef08a"
+          fillOpacity="0.85"
           fontSize="5.4"
           fontFamily="PingFang SC, Microsoft YaHei, sans-serif"
         >
@@ -150,10 +151,10 @@ export const AncientSpawnOverlay: React.FC<AncientSpawnOverlayProps> = ({
       )}
 
       {renderSpawnGroup(ANCIENT_T_SPAWNS, {
-        fill: '#f5a623',
-        stroke: '#fbbf24',
-        text: '#fde68a',
-        ring: 'rgba(245, 166, 35, 0.22)',
+        fill: '#facc15',
+        stroke: '#fde047',
+        text: '#fef08a',
+        ring: 'rgba(250, 204, 21, 0.24)',
       })}
     </svg>
   );

@@ -104,10 +104,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         <button
           type="button"
           onClick={onToggleAddMode}
-          className={`flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition shadow-sm ${
-            isAddMode
-              ? 'bg-amber-400 text-[#070a0f] ring-2 ring-amber-300/60'
-              : 'bg-gradient-to-r from-amber-500 to-orange-500 text-[#070a0f] hover:from-amber-400 hover:to-orange-400'
+          style={{
+            backgroundColor: isAddMode ? '#fde047' : '#facc15',
+            color: '#070a0f',
+          }}
+          className={`flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-extrabold transition shadow-sm hover:brightness-110 ${
+            isAddMode ? 'ring-2 ring-yellow-200/80' : ''
           }`}
         >
           <MapPinPlus className="h-4 w-4 shrink-0" />
